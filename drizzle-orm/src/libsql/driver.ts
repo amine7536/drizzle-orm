@@ -2,6 +2,7 @@ import { type Client, type Config, createClient } from '@libsql/client';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
 import type { DrizzleSQLiteConfig } from '~/sqlite-core/utils.ts';
 import { construct, type LibSQLDatabase } from './driver-core.ts';
+import { assertDrizzleConfig } from '~/utils.ts';
 
 export { LibSQLDatabase } from './driver-core.ts';
 
@@ -31,6 +32,8 @@ export function drizzle<TRelations extends AnyRelations = EmptyRelations, TClien
 
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...DrizzleSQLiteConfig } = params[0] as
 		& { connection?: Config; client?: TClient }

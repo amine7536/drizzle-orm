@@ -5,7 +5,7 @@ import { PgAsyncDatabase } from '~/pg-core/async/db.ts';
 import { PgDialect } from '~/pg-core/dialect.ts';
 import type { DrizzlePgConfig } from '~/pg-core/utils.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { nodePgCodecs } from './codecs.ts';
 import type { NodePgClient, NodePgQueryResultHKT } from './session.ts';
 import { NodePgSession } from './session.ts';
@@ -89,6 +89,8 @@ export function drizzle<
 			params[1] as DrizzlePgConfig<TRelations> | undefined,
 		) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...drizzlePgCDrizzlePgConfig } = params[0] as (
 		& ({ connection?: PoolConfig | string; client?: TClient })

@@ -6,7 +6,7 @@ import { PgAsyncDatabase } from '~/pg-core/async/db.ts';
 import { PgDialect } from '~/pg-core/dialect.ts';
 import type { DrizzlePgConfig } from '~/pg-core/utils.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
-import { type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { awsDataApiPgCodecs } from './codecs.ts';
 import type { AwsDataApiClient, AwsDataApiPgQueryResultHKT } from './session.ts';
 import { AwsDataApiSession } from './session.ts';
@@ -97,6 +97,8 @@ export function drizzle<
 ): AwsDataApiPgDatabase<TRelations> & {
 	$client: TClient;
 } {
+	assertDrizzleConfig(params[0]);
+
 	if ((params[0] as { client?: TClient }).client) {
 		const { client, ...drizzleConfig } = params[0] as {
 			client: TClient;

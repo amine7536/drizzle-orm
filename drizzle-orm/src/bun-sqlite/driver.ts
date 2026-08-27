@@ -7,7 +7,7 @@ import type { AnyRelations, EmptyRelations } from '~/relations.ts';
 import { SQLiteAsyncDatabase } from '~/sqlite-core/async/db.ts';
 import { SQLiteDialect } from '~/sqlite-core/dialect.ts';
 import type { DrizzleSQLiteConfig } from '~/sqlite-core/utils.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { type SQLiteBunRunResult, SQLiteBunSession } from './session.ts';
 
 export class SQLiteBunDatabase<
@@ -108,6 +108,8 @@ export function drizzle<
 
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...DrizzleSQLiteConfig } = params[0] as
 		& ({

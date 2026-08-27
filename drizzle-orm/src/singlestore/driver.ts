@@ -13,7 +13,7 @@ import { DefaultLogger } from '~/logger.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
 import { SingleStoreDatabase } from '~/singlestore-core/db.ts';
 import { SingleStoreDialect } from '~/singlestore-core/dialect.ts';
-import { type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { npmVersion } from '~/version.ts';
 import type {
 	SingleStoreDriverClient,
@@ -165,6 +165,8 @@ export function drizzle<
 
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...drizzleConfig } = params[0] as
 		& { connection?: PoolOptions | string; client?: TClient }

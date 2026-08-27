@@ -5,7 +5,7 @@ import { PgAsyncDatabase } from '~/pg-core/async/db.ts';
 import { PgDialect } from '~/pg-core/dialect.ts';
 import type { DrizzlePgConfig } from '~/pg-core/utils.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { pgliteCodecs } from './codecs.ts';
 import type { PgliteClient, PgliteQueryResultHKT } from './session.ts';
 import { PgliteSession } from './session.ts';
@@ -92,6 +92,8 @@ export function drizzle<
 		const instance = new PGlite(params[0]);
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...DrizzlePgConfig } = params[0] as
 		& {

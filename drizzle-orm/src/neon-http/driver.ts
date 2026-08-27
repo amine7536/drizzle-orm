@@ -7,7 +7,7 @@ import { PgAsyncDatabase } from '~/pg-core/async/db.ts';
 import { PgDialect } from '~/pg-core/dialect.ts';
 import type { DrizzlePgConfig } from '~/pg-core/utils.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { neonHttpCodecs } from './codecs.ts';
 import { type NeonHttpQueryResultHKT, NeonHttpSession } from './session.ts';
 
@@ -110,6 +110,8 @@ export function drizzle<
 		const instance = neon(params[0] as string);
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...DrizzlePgConfig } = params[0] as
 		& {

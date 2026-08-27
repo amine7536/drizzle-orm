@@ -655,6 +655,34 @@ type ExpectedConfigShape = {
 const _: DrizzleConfig<any, any> = {} as ExpectedConfigShape;
 const __: ExpectedConfigShape = {} as DrizzleConfig;
 
+/**
+ * Asserts that the value passed as the first argument to `drizzle()` is a
+ * configuration object rather than a database client.
+ *
+ * `drizzle()` accepts a client only as `drizzle({ client })`. Passing one
+ * positionally used to be supported and was removed, but the removal was only
+ * enforced in the type signature: at runtime the client was destructured as if
+ * it were a config, yielding no `client` and no `connection`, and the driver
+ * then silently built a second client from its own defaults (localhost / env
+ * vars). That produced a working `db` connected to the wrong database.
+ *
+ * A config is always a plain object literal, while a client is a function or a
+ * class instance, so the prototype is what separates them. Note this is
+ * deliberately not `isConfig()`, which matches against a fixed list of known
+ * config keys and therefore rejects valid configs built only from keys it does
+ * not know about (`relations`, `cache`, `jit`, ...).
+ */
+export function assertDrizzleConfig(data: unknown): void {
+	if (typeof data === 'object' && data !== null) {
+		const proto = Object.getPrototypeOf(data);
+		if (proto === Object.prototype || proto === null) return;
+	}
+
+	throw new TypeError(
+		'drizzle() does not accept a database client as the first argument. Pass it as `drizzle({ client })`.',
+	);
+}
+
 export function isConfig(data: any): boolean {
 	if (typeof data !== 'object' || data === null) return false;
 

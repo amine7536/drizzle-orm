@@ -5,7 +5,7 @@ import { CockroachDialect } from '~/cockroach-core/dialect.ts';
 import { entityKind } from '~/entity.ts';
 import type { Logger } from '~/logger.ts';
 import { DefaultLogger } from '~/logger.ts';
-import { type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, type DrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import type { NodeCockroachClient, NodeCockroachQueryResultHKT } from './session.ts';
 import { NodeCockroachSession } from './session.ts';
 
@@ -113,6 +113,8 @@ export function drizzle<
 
 		return construct(instance, params[1] as DrizzleConfig<TSchema> | undefined) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...drizzleConfig } = params[0] as (
 		& ({ connection?: PoolConfig | string; client?: TClient })
