@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import pgClient from 'postgres';
 import { describe, test } from 'vitest';
 import { drizzle as postgresJsDrizzle } from '~/postgres-js/index.ts';
@@ -51,5 +53,27 @@ describe.concurrent('drizzle() with a positionally passed client', () => {
 		} finally {
 			void sql.end();
 		}
+	});
+});
+
+describe.concurrent('every driver guards its config destructure', () => {
+	// The guard has to be repeated per driver because each `drizzle()` hand-rolls
+	// its own parameter handling -- there is no shared dispatch to put it in. This
+	// keeps a new driver from silently reintroducing the bug by leaving it out.
+	test('no driver destructures params[0] without asserting it first', ({ expect }) => {
+		const src = join(__dirname, '..', 'src');
+		const drivers = readdirSync(src, { recursive: true, encoding: 'utf-8' })
+			.filter((f) => f.endsWith('driver.ts'));
+
+		expect(drivers.length).toBeGreaterThan(20);
+
+		const unguarded = drivers.filter((f) => {
+			const code = readFileSync(join(src, f), 'utf-8');
+			const destructuresParams = /const \{ *connection, *client,/.test(code);
+			const guards = code.includes('assertDrizzleConfig(') || code.includes('isConfig(');
+			return destructuresParams && !guards;
+		});
+
+		expect(unguarded).toEqual([]);
 	});
 });
