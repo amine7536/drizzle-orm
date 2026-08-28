@@ -5,7 +5,7 @@ import type { AnyRelations, EmptyRelations } from '~/relations.ts';
 import { SQLiteAsyncDatabase } from '~/sqlite-core/async/db.ts';
 import { SQLiteDialect } from '~/sqlite-core/dialect.ts';
 import type { DrizzleSQLiteConfig } from '~/sqlite-core/utils.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { type NodeSQLiteRunResult, NodeSQLiteSession } from './session.ts';
 
 export class NodeSQLiteDatabase<TRelations extends AnyRelations = EmptyRelations>
@@ -80,6 +80,8 @@ export function drizzle<TRelations extends AnyRelations = EmptyRelations, TClien
 
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...config } = params[0] as
 		& ({

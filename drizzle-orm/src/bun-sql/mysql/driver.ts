@@ -7,7 +7,7 @@ import { MySqlAsyncDatabase } from '~/mysql-core/async/db.ts';
 import { MySqlDialect } from '~/mysql-core/dialect.ts';
 import type { DrizzleMySqlConfig } from '~/mysql-core/utils.ts';
 import type { AnyRelations, EmptyRelations } from '~/relations.ts';
-import { jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, jitCompatCheck } from '~/utils.ts';
 import { bunSqlMySqlCodecs } from './codecs.ts';
 import type { BunMySqlQueryResultHKT } from './session.ts';
 import { BunMySqlSession } from './session.ts';
@@ -82,6 +82,8 @@ export function drizzle<
 
 		return construct(instance, params[1]) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...drizzleConfig } = params[0] as {
 		connection?: { url?: string } & SQL.Options;

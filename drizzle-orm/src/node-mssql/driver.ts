@@ -5,7 +5,7 @@ import type { Logger } from '~/logger.ts';
 import { DefaultLogger } from '~/logger.ts';
 import { MsSqlDatabase } from '~/mssql-core/db.ts';
 import { MsSqlDialect } from '~/mssql-core/dialect.ts';
-import { type DrizzleConfig, type Equal, jitCompatCheck } from '~/utils.ts';
+import { assertDrizzleConfig, type DrizzleConfig, type Equal, jitCompatCheck } from '~/utils.ts';
 import { AutoPool } from './pool.ts';
 import type { NodeMsSqlClient, NodeMsSqlPreparedQueryHKT, NodeMsSqlQueryResultHKT } from './session.ts';
 import { NodeMsSqlSession } from './session.ts';
@@ -138,6 +138,8 @@ export function drizzle<
 
 		return construct(instance, params[1] as DrizzleConfig<TSchema> | undefined) as any;
 	}
+
+	assertDrizzleConfig(params[0]);
 
 	const { connection, client, ...drizzleConfig } = params[0] as (
 		& ({ connection?: mssql.config | string; client?: TClient })
